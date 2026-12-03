@@ -64,7 +64,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 12px 22px}
  </div>
 
  <section class="view active" id="view-form">
-  <div class="notice">Preencha o boletim, toque em <b>Salvar no aparelho</b> e depois em <b>Enviar para WhatsApp</b>. O PDF e a imagem PNG ficam organizados por identificação, serviços e observações. Os arquivos usam o nome do operador e a data no padrão DD-MM-AAAA.</div>
+  <div class="notice">Preencha o boletim, toque em <b>Salvar no aparelho</b> e depois em <b>Enviar para WhatsApp</b>. O sistema gera uma imagem PNG com o nome do operador e a data para compartilhar. Os arquivos usam o nome do operador e a data no padrão DD-MM-AAAA.</div>
   <form id="boletim-form" onsubmit="event.preventDefault();saveBoletim()">
    <input type="hidden" id="record-id">
    <div class="card"><h2>Identificação</h2><div class="grid">
@@ -84,7 +84,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 12px 22px}
    </div></div>
    <div class="btns no-print">
     <button class="primary" type="submit">💾 Salvar no aparelho</button>
-    <button class="green" type="button" onclick="saveAndSend()">📄 Gerar e compartilhar PDF</button>
+    <button class="green" type="button" onclick="saveAndSend()">🖼️ Gerar imagem e enviar para WhatsApp</button>
      <button class="soft" type="button" onclick="saveAndDownloadPNG()">🖼️ Baixar boletim em PNG</button>
     <button class="soft" type="button" onclick="printCurrent()">Imprimir / PDF</button>
     <button type="button" onclick="newForm()">Limpar formulário</button>
@@ -168,29 +168,10 @@ function dateBR(d){if(!d)return '—';let [y,m,day]=d.split('-');return `${day}/
 function messageFor(b){let lines=['*BOLETIM DE SERVIÇO DE MÁQUINAS E IMPLEMENTOS*','',`*Fazenda:* ${b.fazenda||'-'}`,`*Data:* ${dateBR(b.data)}`,`*Veículo nº:* ${b.veiculo||'-'}`,`*Marca/Modelo:* ${b.modelo||'-'}`,`*Operador:* ${b.operador||'-'}`,'','*SERVIÇOS REALIZADOS*'];(b.services||[]).forEach((s,i)=>{lines.push('',`*Serviço ${i+1}*`,`Implemento: ${s.implemento||'-'}`,`Tipo de trabalho: ${s.trabalho||'-'}`,`Gleba/Local: ${s.gleba||'-'}`,`Hora inicial: ${s.hi||'-'} | Hora final: ${s.hf||'-'}`,`Km inicial: ${s.ki||'-'} | Km final: ${s.kf||'-'}`,`Tipo de insumo: ${s.insumo||'-'}`,`Quantidade: ${s.qtd||'-'}`)});lines.push('',`*Abastecimento:* ${b.abastecimento||'0'} litros`,`*Observações:* ${b.obs||'-'}`,'','Enviado pelo Boletim Rural.');return lines.join('\n')}
 async function sendWhatsApp(b){
  try{
-  if(!window.jspdf || !window.jspdf.jsPDF){
-   notify('Não foi possível carregar o gerador de PDF. Verifique a conexão e tente novamente.');
-   return;
-  }
-  const blob=makeBoletimPDF(b);
-  const operadorArquivo=safeFilePart(b.operador||'Operador');
-   const dataArquivo=filenameDateBR(b.data||new Date().toISOString().slice(0,10));
-   const filename=operadorArquivo+'_'+dataArquivo+'.pdf';
-  const file=new File([blob],filename,{type:'application/pdf'});
-  const caption='Segue o boletim de serviço de máquinas e implementos.';
-  if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
-   await navigator.share({files:[file],title:'Boletim de Serviço',text:caption});
-   notify('Selecione o WhatsApp para compartilhar o PDF.');
-  }else{
-   const a=document.createElement('a'),url=URL.createObjectURL(blob);
-   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),15000);
-   window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank');
-   notify('PDF baixado! No WhatsApp, anexe o PDF como Documento.');
-  }
+  await downloadBoletimPNG(b,true);
  }catch(err){
   if(err && err.name==='AbortError'){notify('Compartilhamento cancelado. O boletim continua salvo.');}
-  else{console.error(err);notify('Não foi possível compartilhar. Tente baixar o PDF e enviar manualmente.');}
+  else{console.error(err);notify('Não foi possível compartilhar a imagem. Tente novamente.');}
  }
 }
 function safeFilePart(value){
@@ -211,7 +192,7 @@ function saveAndDownloadPNG(){
  saveBoletim();
  downloadBoletimPNG(b).catch(err=>{console.error(err);notify('Não foi possível gerar a imagem. Tente novamente.');});
 }
-function downloadBoletimPNG(b){
+function downloadBoletimPNG(b,shareToWhatsApp=false){
  return new Promise((resolve,reject)=>{
   const width=1200, pad=64, inner=width-pad*2;
   const rows=[];
@@ -293,14 +274,25 @@ function downloadBoletimPNG(b){
   });
   canvas.toBlob(blob=>{
    if(!blob){reject(new Error('Falha ao converter PNG'));return;}
-   const url=URL.createObjectURL(blob);
-   const a=document.createElement('a');
-   a.href=url;
-   a.download=safeFilePart(b.operador||'Operador')+'_'+filenameDateBR(b.data)+'.png';
-   document.body.appendChild(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),15000);
-   notify('Imagem PNG gerada e baixada!');
-   resolve();
+   const filename=safeFilePart(b.operador||'Operador')+'_'+filenameDateBR(b.data)+'.png';
+   const file=new File([blob],filename,{type:'image/png'});
+   if(shareToWhatsApp && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:'Boletim Rural',text:'Boletim de serviço - '+(b.operador||'Operador')+' - '+dateBR(b.data)})
+     .then(()=>{notify('Imagem pronta! Escolha o WhatsApp para enviar.');resolve();})
+     .catch(err=>{if(err && err.name==='AbortError'){reject(err);return;} fallbackDownload(blob,filename);resolve();});
+   }else{
+    fallbackDownload(blob,filename);
+    if(shareToWhatsApp){
+     window.open('https://wa.me/?text='+encodeURIComponent('Segue o boletim de serviço - '+(b.operador||'Operador')+' - '+dateBR(b.data)+'. Anexe a imagem baixada.'),'_blank');
+     notify('Imagem baixada! Anexe o PNG no WhatsApp.');
+    }else notify('Imagem PNG gerada e baixada!');
+    resolve();
+   }
+   function fallbackDownload(data,name){
+    const url=URL.createObjectURL(data),a=document.createElement('a');
+    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),15000);
+   }
   },'image/png');
  });
 }

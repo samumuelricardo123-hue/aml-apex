@@ -64,7 +64,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 12px 22px}
  </div>
 
  <section class="view active" id="view-form">
-  <div class="notice">Preencha o boletim, toque em <b>Salvar no aparelho</b> e depois em <b>Enviar para WhatsApp</b>. O PDF será organizado por identificação, serviços e observações. O arquivo será nomeado com o operador e a data do serviço.</div>
+  <div class="notice">Preencha o boletim, toque em <b>Salvar no aparelho</b> e depois em <b>Enviar para WhatsApp</b>. O PDF e a imagem PNG ficam organizados por identificação, serviços e observações. Os arquivos usam o nome do operador e a data no padrão DD-MM-AAAA.</div>
   <form id="boletim-form" onsubmit="event.preventDefault();saveBoletim()">
    <input type="hidden" id="record-id">
    <div class="card"><h2>Identificação</h2><div class="grid">
@@ -85,6 +85,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:0 12px 22px}
    <div class="btns no-print">
     <button class="primary" type="submit">💾 Salvar no aparelho</button>
     <button class="green" type="button" onclick="saveAndSend()">📄 Gerar e compartilhar PDF</button>
+     <button class="soft" type="button" onclick="saveAndDownloadPNG()">🖼️ Baixar boletim em PNG</button>
     <button class="soft" type="button" onclick="printCurrent()">Imprimir / PDF</button>
     <button type="button" onclick="newForm()">Limpar formulário</button>
    </div>
@@ -173,7 +174,7 @@ async function sendWhatsApp(b){
   }
   const blob=makeBoletimPDF(b);
   const operadorArquivo=safeFilePart(b.operador||'Operador');
-   const dataArquivo=safeFilePart(b.data||new Date().toISOString().slice(0,10));
+   const dataArquivo=filenameDateBR(b.data||new Date().toISOString().slice(0,10));
    const filename=operadorArquivo+'_'+dataArquivo+'.pdf';
   const file=new File([blob],filename,{type:'application/pdf'});
   const caption='Segue o boletim de serviço de máquinas e implementos.';
@@ -197,6 +198,111 @@ function safeFilePart(value){
   .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
   .replace(/[^a-zA-Z0-9_-]+/g,'_')
   .replace(/^_+|_+$/g,'') || 'Sem_nome';
+}
+function filenameDateBR(dateValue){
+ const parts=String(dateValue||'').split('-');
+ if(parts.length===3 && parts[0].length===4) return parts[2]+'-'+parts[1]+'-'+parts[0];
+ const d=new Date();
+ return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear();
+}
+function saveAndDownloadPNG(){
+ const b=collect();
+ if(!b.fazenda||!b.data){document.getElementById('boletim-form').reportValidity();return;}
+ saveBoletim();
+ downloadBoletimPNG(b).catch(err=>{console.error(err);notify('Não foi possível gerar a imagem. Tente novamente.');});
+}
+function downloadBoletimPNG(b){
+ return new Promise((resolve,reject)=>{
+  const width=1200, pad=64, inner=width-pad*2;
+  const rows=[];
+  const add=(type,text,extra={})=>rows.push({type,text:String(text??'—'),...extra});
+  add('title','BOLETIM RURAL');
+  add('subtitle','SERVIÇOS DE MÁQUINAS E IMPLEMENTOS');
+  add('section','IDENTIFICAÇÃO DO SERVIÇO');
+  add('field','Fazenda: '+(b.fazenda||'—'));
+  add('field','Data do serviço: '+dateBR(b.data));
+  add('field','Veículo nº: '+(b.veiculo||'—'));
+  add('field','Máquina / marca / modelo: '+(b.modelo||'—'));
+  add('field','Operador: '+(b.operador||'—'));
+  add('section','SERVIÇOS REALIZADOS');
+  const services=b.services&&b.services.length?b.services:[{}];
+  services.forEach((s,i)=>{
+   add('service','SERVIÇO '+String(i+1).padStart(2,'0'));
+   add('field','Implemento: '+(s.implemento||'—'));
+   add('field','Tipo de trabalho: '+(s.trabalho||'—'));
+   add('field','Gleba / local: '+(s.gleba||'—'));
+   add('field','Horário: '+(s.hi||'—')+' até '+(s.hf||'—'));
+   add('field','Km inicial: '+(s.ki||'—')+'     Km final: '+(s.kf||'—'));
+   add('field','Tipo de insumo: '+(s.insumo||'—'));
+   add('field','Quantidade (kg/litros): '+(s.qtd||'—'));
+  });
+  add('section','ABASTECIMENTO E OBSERVAÇÕES');
+  add('field','Abastecimento: '+(b.abastecimento||'0')+' litros');
+  add('paragraph','Observações: '+(b.obs||'Nenhuma observação informada.'));
+  add('footer','Gerado pelo Boletim Rural');
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d');
+  const scale=2, lineH=31;
+  const wrap=(text,font,maxWidth)=>{
+   ctx.font=font;const words=String(text).split(/\s+/);const lines=[];let line='';
+   words.forEach(word=>{const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;});
+   if(line)lines.push(line);return lines;
+  };
+  let y=42;
+  const measured=[];
+  rows.forEach(r=>{
+   if(r.type==='title'){measured.push({r,h:56});y+=56;}
+   else if(r.type==='subtitle'){measured.push({r,h:38});y+=38;}
+   else if(r.type==='section'){measured.push({r,h:58});y+=58;}
+   else if(r.type==='service'){measured.push({r,h:48});y+=48;}
+   else if(r.type==='footer'){measured.push({r,h:58});y+=58;}
+   else{
+    const font=r.type==='paragraph'?'26px Arial':'25px Arial';
+    const lines=wrap(r.text,font,inner-36);
+    const h=Math.max(42,lines.length*lineH+22);
+    measured.push({r,h,lines});y+=h;
+   }
+  });
+  canvas.width=width*scale;canvas.height=(y+pad)*scale;
+  ctx.scale(scale,scale);
+  ctx.fillStyle='#f2f6fa';ctx.fillRect(0,0,width,y+pad);
+  let cy=0;
+  measured.forEach(({r,h,lines})=>{
+   if(r.type==='title'){
+    ctx.fillStyle='#12365a';ctx.fillRect(0,cy,width,h);
+    ctx.fillStyle='#ffffff';ctx.font='bold 38px Arial';ctx.fillText(r.text,pad,cy+43);
+   }else if(r.type==='subtitle'){
+    ctx.fillStyle='#12365a';ctx.fillRect(0,cy,width,h);
+    ctx.fillStyle='#d8e7f2';ctx.font='20px Arial';ctx.fillText(r.text,pad,cy+25);
+   }else if(r.type==='section'){
+    ctx.fillStyle='#e5eef6';ctx.fillRect(pad,cy+8,inner,h-12);
+    ctx.fillStyle='#12365a';ctx.font='bold 24px Arial';ctx.fillText(r.text,pad+20,cy+44);
+   }else if(r.type==='service'){
+    ctx.fillStyle='#2473a8';ctx.fillRect(pad,cy+4,inner,h-8);
+    ctx.fillStyle='#ffffff';ctx.font='bold 23px Arial';ctx.fillText(r.text,pad+20,cy+35);
+   }else if(r.type==='footer'){
+    ctx.fillStyle='#dce6ee';ctx.fillRect(pad,cy+15,inner,2);
+    ctx.fillStyle='#607487';ctx.font='19px Arial';ctx.fillText(r.text,pad,cy+48);
+   }else{
+    ctx.fillStyle='#ffffff';ctx.strokeStyle='#d5e0e8';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.roundRect(pad,cy+3,inner,h-8,10);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#243746';ctx.font=r.type==='paragraph'?'26px Arial':'25px Arial';
+    (lines||[]).forEach((line,i)=>ctx.fillText(line,pad+18,cy+31+i*lineH));
+   }
+   cy+=h;
+  });
+  canvas.toBlob(blob=>{
+   if(!blob){reject(new Error('Falha ao converter PNG'));return;}
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;
+   a.download=safeFilePart(b.operador||'Operador')+'_'+filenameDateBR(b.data)+'.png';
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),15000);
+   notify('Imagem PNG gerada e baixada!');
+   resolve();
+  },'image/png');
+ });
 }
 function makeBoletimPDF(b){
  const {jsPDF}=window.jspdf;

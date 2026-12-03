@@ -4,13 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#17365d">
-<meta name="description" content="Boletim Rural para registro de serviços de máquinas e implementos.">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Boletim Rural | Máquinas e Implementos</title>
 <style>
 :root{--navy:#12365a;--navy2:#0b2743;--blue:#1769aa;--blue2:#2585c7;--pale:#eaf3fb;--bg:#f3f6fa;--ink:#1c2c3b;--muted:#647589;--line:#dce5ee;--red:#b33b3b;--shadow:0 8px 24px rgba(15,45,75,.07)}
@@ -32,10 +25,9 @@ input,textarea,select{width:100%;border:1px solid #cbd7e2;border-radius:9px;padd
 <body>
 <header><div class="head">
  <div class="brand"><div class="logo">🚜</div><div><h1>Boletim Rural</h1><p>Serviços de máquinas e implementos</p></div></div>
- <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button id="install-app" class="soft" style="display:none;background:#fff;color:#12365a;border-color:#ffffff88">⬇ Instalar aplicativo</button><div class="head-status">● Gestão de operações agrícolas</div></div>
+ <div class="head-status">● Gestão de operações agrícolas</div>
 </div></header>
 <main>
- <div id="install-help" class="notice" style="display:none">Para instalar no Android: abra este endereço no Chrome e toque em <b>Instalar aplicativo</b>. Se o botão não aparecer, use o menu ⋮ do Chrome e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</div>
  <div class="tabs no-print">
   <button class="tab active" data-view="form">＋ Novo boletim</button>
   <button class="tab" data-view="saved">▤ Boletins salvos</button>
@@ -162,4 +154,115 @@ async function sendWhatsApp(b){
    const a=document.createElement('a'),url=URL.createObjectURL(blob);
    a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),15000);
-   window
+   window.open('https://wa.me/?text='+encodeURIComponent(caption),'_blank');
+   notify('PDF baixado! No WhatsApp, anexe o PDF como Documento.');
+  }
+ }catch(err){
+  if(err && err.name==='AbortError'){notify('Compartilhamento cancelado. O boletim continua salvo.');}
+  else{console.error(err);notify('Não foi possível compartilhar. Tente baixar o PDF e enviar manualmente.');}
+ }
+}
+function makeBoletimPDF(b){
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+ const pageW=297, left=12, right=285;
+ const navy=[23,54,93], gray=[90,105,120], line=[185,197,207];
+ let y=13;
+ doc.setFillColor(...navy);doc.rect(0,0,pageW,24,'F');
+ doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(16);
+ doc.text('BOLETIM DE SERVICO DE MAQUINAS E IMPLEMENTOS',left,10);
+ doc.setFont('helvetica','normal');doc.setFontSize(8);doc.text('REGISTRO DE OPERACOES AGRICOLAS',left,17);
+ y=32;
+ function labelValue(label,value,x,yy,w){
+  doc.setDrawColor(...line);doc.setFillColor(248,250,252);doc.roundedRect(x,yy,w,13,1,1,'FD');
+  doc.setTextColor(...gray);doc.setFont('helvetica','bold');doc.setFontSize(7);doc.text(label.toUpperCase(),x+2,yy+4);
+  doc.setTextColor(35,50,65);doc.setFont('helvetica','normal');doc.setFontSize(9);
+  const v=String(value||'-');doc.text(doc.splitTextToSize(v,w-4).slice(0,1),x+2,yy+9);
+ }
+ labelValue('Fazenda',b.fazenda,left,y,110);
+ labelValue('Data',dateBR(b.data),126,y,38);
+ labelValue('Veiculo n.',b.veiculo,168,y,34);
+ labelValue('Marca / Modelo',b.modelo,206,y,79);
+ y+=18;
+ labelValue('Operador',b.operador,left,y,273);
+ y+=19;
+ doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text('SERVICOS REALIZADOS',left,y);y+=4;
+ const cols=[12,51,92,127,145,163,181,202,235,285];
+ const headers=['Nº / IMPLEMENTO','TIPO DE TRABALHO','GLEBA / LOCAL','HORA INICIAL','HORA FINAL','KM INICIAL','KM FINAL','TIPO DE INSUMO','KG / LITROS'];
+ function drawHeader(){
+  doc.setFillColor(...navy);doc.rect(left,y,273,10,'F');doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(6.5);
+  headers.forEach((h,i)=>doc.text(h,cols[i]+1,y+6.5));
+  y+=10;
+ }
+ drawHeader();
+ const services=b.services&&b.services.length?b.services:[{}];
+ services.forEach((sv,index)=>{
+  if(y>174){doc.addPage();y=15;drawHeader();}
+  const vals=[sv.implemento,sv.trabalho,sv.gleba,sv.hi,sv.hf,sv.ki,sv.kf,sv.insumo,sv.qtd].map(v=>String(v||'-'));
+  doc.setDrawColor(...line);doc.setFillColor(index%2?255:247, index%2?255:250, index%2?255:252);
+  doc.rect(left,y,273,10,'FD');doc.setTextColor(35,50,65);doc.setFont('helvetica','normal');doc.setFontSize(7);
+  vals.forEach((v,i)=>doc.text(doc.splitTextToSize(v,cols[i+1]-cols[i]-2).slice(0,1),cols[i]+1,y+6.5));
+  y+=10;
+ });
+ y+=7;
+ if(y>180){doc.addPage();y=15;}
+ doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('ABASTECIMENTO',left,y);
+ doc.setFont('helvetica','normal');doc.setTextColor(35,50,65);doc.text(String(b.abastecimento||'0')+' litros',50,y);
+ y+=9;
+ doc.setFont('helvetica','bold');doc.setTextColor(...navy);doc.text('OBSERVACOES',left,y);y+=4;
+ doc.setDrawColor(...line);doc.setFillColor(250,251,252);
+ const obsLines=doc.splitTextToSize(String(b.obs||'-'),269);
+ const boxH=Math.max(15,Math.min(30,obsLines.length*4+7));
+ doc.roundedRect(left,y,273,boxH,1,1,'FD');doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(35,50,65);
+ doc.text(obsLines.slice(0,5),left+3,y+6);
+ const pages=doc.getNumberOfPages();
+ for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFontSize(7);doc.setTextColor(120);doc.text('Boletim Rural  |  Pagina '+i+' de '+pages,285,202,{align:'right'});}
+ return doc.output('blob');
+}
+function renderSaved(){let q=(val('search-saved')||'').toLowerCase(),a=records.filter(b=>[b.fazenda,b.modelo,b.operador,b.veiculo].join(' ').toLowerCase().includes(q));document.getElementById('saved-list').innerHTML=a.length?a.map(b=>`<tr><td>${esc(dateBR(b.data))}</td><td>${esc(b.fazenda)}</td><td>${esc(b.modelo||b.veiculo||'—')}</td><td>${esc(b.operador||'—')}</td><td>${(b.services||[]).length}</td><td><div class="actions"><button class="small soft" onclick="editRecord('${b.id}')">Editar</button><button class="small green" onclick="sendSaved('${b.id}')">WhatsApp</button><button class="small danger" onclick="deleteRecord('${b.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nenhum boletim salvo.</td></tr>'}
+function sendSaved(id){let b=records.find(x=>x.id===id);if(b)sendWhatsApp(b)}
+function editRecord(id){let b=records.find(x=>x.id===id);if(!b)return;show('form');document.getElementById('record-id').value=b.id;['fazenda','data','veiculo','modelo','operador','abastecimento','obs'].forEach(k=>document.getElementById(k).value=b[k]||'');document.getElementById('services').innerHTML='';(b.services||[]).forEach(addService);notify('Boletim aberto para edição.')}
+function deleteRecord(id){if(!confirm('Excluir este boletim salvo?'))return;records=records.filter(x=>x.id!==id);persist();renderSaved();notify('Boletim excluído.')}
+function refreshMachineOptions(){document.getElementById('maquinas-lista').innerHTML=machines.map(m=>`<option value="${esc([m.number,m.name,m.model].filter(Boolean).join(' - '))}">`).join('')}
+function openMachine(m=null){document.getElementById('machine-form').reset();document.getElementById('machine-id').value=m?.id||'';document.getElementById('machine-number').value=m?.number||'';document.getElementById('machine-name').value=m?.name||'';document.getElementById('machine-model').value=m?.model||'';document.getElementById('machine-title').textContent=m?'Editar maquinário':'Cadastrar maquinário';document.getElementById('machine-modal').classList.add('show')}
+function closeMachine(){document.getElementById('machine-modal').classList.remove('show')}
+function saveMachine(e){e.preventDefault();let m={id:val('machine-id')||uid(),number:val('machine-number'),name:val('machine-name'),model:val('machine-model')};let i=machines.findIndex(x=>x.id===m.id);if(i<0)machines.push(m);else machines[i]=m;persistMachines();closeMachine();renderMachines();refreshMachineOptions();notify('Maquinário cadastrado!')}
+function renderMachines(){let q=(val('search-machine')||'').toLowerCase(),a=machines.filter(m=>[m.number,m.name,m.model].join(' ').toLowerCase().includes(q));document.getElementById('machine-list').innerHTML=a.length?a.map(m=>`<tr><td>${esc(m.number||'—')}</td><td>${esc(m.name)}</td><td>${esc(m.model||'—')}</td><td><div class="actions"><button class="small soft" onclick="openMachine(machines.find(x=>x.id==='${m.id}'))">Editar</button><button class="small danger" onclick="removeMachine('${m.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Nenhum maquinário cadastrado.</td></tr>'}
+function removeMachine(id){if(!confirm('Excluir este maquinário?'))return;machines=machines.filter(m=>m.id!==id);persistMachines();renderMachines();refreshMachineOptions();notify('Maquinário excluído.')}
+function printCurrent(){window.print()}
+
+const TEAMKEY='boletim_rural_team_v1';
+let team=read(TEAMKEY,[]);
+function persistTeam(){localStorage.setItem(TEAMKEY,JSON.stringify(team))}
+function openTeam(person=null){
+ document.getElementById('team-form').reset();
+ document.getElementById('team-id').value=person?.id||'';
+ document.getElementById('team-name').value=person?.name||'';
+ document.getElementById('team-role').value=person?.role||'Operador';
+ document.getElementById('team-contact').value=person?.contact||'';
+ document.getElementById('team-title').textContent=person?'Editar pessoa':'Adicionar pessoa à equipe';
+ document.getElementById('team-modal').classList.add('show');
+}
+function closeTeam(){document.getElementById('team-modal').classList.remove('show')}
+function saveTeam(e){
+ e.preventDefault();
+ const person={id:val('team-id')||uid(),name:val('team-name'),role:val('team-role'),contact:val('team-contact')};
+ const i=team.findIndex(x=>x.id===person.id);
+ if(i<0)team.push(person);else team[i]=person;
+ persistTeam();closeTeam();renderTeam();refreshOperatorOptions();notify('Pessoa salva na equipe.');
+}
+function renderTeam(){
+ const el=document.getElementById('team-list');
+ if(!el)return;
+ el.innerHTML=team.length?team.map(p=>`<tr><td>${esc(p.name)}</td><td>${esc(p.role)}</td><td>${esc(p.contact||'—')}</td><td><div class="actions"><button class="small soft" onclick="openTeam(team.find(x=>x.id==='${p.id}'))">Editar</button><button class="small danger" onclick="removeTeam('${p.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="4" class="empty">Nenhuma pessoa cadastrada na equipe.</td></tr>';
+}
+function removeTeam(id){if(!confirm('Remover esta pessoa da equipe?'))return;team=team.filter(p=>p.id!==id);persistTeam();renderTeam();refreshOperatorOptions()}
+function refreshOperatorOptions(){
+ const list=document.getElementById('operadores-lista');
+ if(list)list.innerHTML=team.filter(p=>p.role==='Operador').map(p=>`<option value="${esc(p.name)}">`).join('');
+}
+
+newForm();
+refreshOperatorOptions();
+</script>
+</body></html>

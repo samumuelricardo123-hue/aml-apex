@@ -307,119 +307,119 @@ function downloadBoletimPNG(b){
 function makeBoletimPDF(b){
  const {jsPDF}=window.jspdf;
  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
- const W=210, M=14, CW=W-M*2;
- const navy=[18,54,90], blue=[35,112,165], pale=[239,245,250];
- const ink=[35,50,65], muted=[99,116,132], border=[211,222,231];
- let y=0;
-
- function pageHeader(){
-  doc.setFillColor(...navy);doc.rect(0,0,W,29,'F');
+ const W=210, M=13, CW=W-M*2, bottom=276;
+ const navy=[15,48,78], blue=[31,105,158], pale=[239,245,250];
+ const ink=[35,50,65], muted=[94,112,128], border=[211,222,231];
+ let y=0, page=1;
+ const safe=v=>String(v??'').trim()||'—';
+ function header(){
+  doc.setFillColor(...navy);doc.rect(0,0,W,31,'F');
   doc.setFillColor(...blue);doc.roundedRect(M,7,14,14,3,3,'F');
-  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(11);
-  doc.text('BR',M+7,16.5,{align:'center'});
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(10);
+  doc.text('BR',M+7,16,{align:'center'});
   doc.setFontSize(15);doc.text('BOLETIM RURAL',M+20,12);
   doc.setFont('helvetica','normal');doc.setFontSize(8);
   doc.text('SERVIÇOS DE MÁQUINAS E IMPLEMENTOS',M+20,19);
-  doc.setFontSize(8);doc.text('REGISTRO DE OPERAÇÕES AGRÍCOLAS',W-M,12,{align:'right'});
-  y=37;
+  doc.setFontSize(7);doc.text('REGISTRO DE OPERAÇÕES AGRÍCOLAS',W-M,26,{align:'right'});
+  y=38;
+ }
+ function footer(){
+  const n=doc.getNumberOfPages();
+  for(let i=1;i<=n;i++){
+   doc.setPage(i);
+   doc.setDrawColor(...border);doc.line(M,284,W-M,284);
+   doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(7);
+   doc.text('BOLETIM RURAL  |  '+safe(b.operador),M,289);
+   doc.text('PÁGINA '+i+' DE '+n,W-M,289,{align:'right'});
+  }
+ }
+ function newPage(){
+  doc.addPage();page++;header();
  }
  function ensure(h){
-  if(y+h>278){doc.addPage();pageHeader();}
+  if(y+h>bottom){newPage();}
  }
  function sectionTitle(title){
   ensure(12);
-  doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(10);
+  doc.setTextColor(...navy);doc.setFont('helvetica','bold');doc.setFontSize(9);
   doc.text(title.toUpperCase(),M,y);
-  doc.setDrawColor(...border);doc.line(M,y+2,W-M,y+2);
-  y+=8;
+  doc.setDrawColor(...blue);doc.setLineWidth(.45);doc.line(M,y+2,W-M,y+2);
+  doc.setLineWidth(.2);y+=8;
  }
- function infoBox(label,value,x,yy,w,h=17){
+ function infoBox(label,value,x,yy,w,h=18){
   doc.setFillColor(...pale);doc.setDrawColor(...border);
   doc.roundedRect(x,yy,w,h,2,2,'FD');
-  doc.setTextColor(...muted);doc.setFont('helvetica','bold');doc.setFontSize(7);
+  doc.setTextColor(...muted);doc.setFont('helvetica','bold');doc.setFontSize(6.5);
   doc.text(label.toUpperCase(),x+3,yy+5);
-  doc.setTextColor(...ink);doc.setFont('helvetica','normal');doc.setFontSize(9);
-  const lines=doc.splitTextToSize(String(value||'—'),w-6);
+  doc.setTextColor(...ink);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
+  const lines=doc.splitTextToSize(safe(value),w-6);
   doc.text(lines.slice(0,2),x+3,yy+10);
  }
  function serviceCard(s,index){
-  const gap=3, half=(CW-gap)/2, x1=M, x2=M+half+gap;
+  const gap=4, half=(CW-gap)/2, x1=M+4, x2=M+4+half+gap;
   const fields=[
    ['Implemento',s.implemento],['Tipo de trabalho',s.trabalho],
-   ['Gleba / local',s.gleba],['Horário',(s.hi||'—')+' até '+(s.hf||'—')],
-   ['Km inicial',s.ki],['Km final',s.kf],
+   ['Gleba / local',s.gleba],['Horário',safe(s.hi)+' às '+safe(s.hf)],
+   ['Quilometragem inicial',s.ki],['Quilometragem final',s.kf],
    ['Tipo de insumo',s.insumo],['Quantidade (kg/litros)',s.qtd]
   ];
-  const prepared=[];
+  const rows=[];
   for(let i=0;i<fields.length;i+=2){
    const pair=[fields[i],fields[i+1]];
    const heights=pair.map(([label,value])=>{
-    const lines=doc.splitTextToSize(String(value||'—'),half-7);
-    return Math.max(12,7+Math.min(lines.length,3)*3.7);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);
+    return Math.max(10,5+Math.min(doc.splitTextToSize(safe(value),half-9).length,2)*3.5);
    });
-   prepared.push({pair,h:Math.max(...heights)});
+   rows.push({pair,h:Math.max(...heights)});
   }
-  const totalH=10+prepared.reduce((a,r)=>a+r.h,0)+4;
+  const totalH=10+rows.reduce((a,r)=>a+r.h,0)+3;
   ensure(totalH);
-  doc.setFillColor(248,250,252);doc.setDrawColor(...border);
+  doc.setFillColor(250,252,254);doc.setDrawColor(...border);
   doc.roundedRect(M,y,CW,totalH,2,2,'FD');
-  doc.setFillColor(...blue);doc.roundedRect(M,y,CW,8,2,2,'F');
-  doc.rect(M,y+5,CW,3,'F');
-  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(8);
-  doc.text('SERVIÇO '+String(index+1).padStart(2,'0'),M+4,y+5.5);
-  let yy=y+12;
-  prepared.forEach(r=>{
+  doc.setFillColor(...blue);doc.roundedRect(M,y,CW,8,2,2,'F');doc.rect(M,y+5,CW,3,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(7.5);
+  doc.text('SERVIÇO '+String(index).padStart(2,'0'),M+4,y+5.4);
+  let yy=y+13;
+  rows.forEach((r,ri)=>{
    r.pair.forEach((field,j)=>{
-    const x=j===0?x1+3:x2+3;
-    const [label,value]=field;
-    doc.setFont('helvetica','bold');doc.setFontSize(6.7);doc.setTextColor(...muted);
+    const x=j===0?x1:x2, [label,value]=field;
+    doc.setFont('helvetica','bold');doc.setFontSize(6.2);doc.setTextColor(...muted);
     doc.text(label.toUpperCase(),x,yy);
-    doc.setFont('helvetica','normal');doc.setFontSize(8.2);doc.setTextColor(...ink);
-    const lines=doc.splitTextToSize(String(value||'—'),half-8);
-    doc.text(lines.slice(0,3),x,yy+4);
+    doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...ink);
+    const lines=doc.splitTextToSize(safe(value),half-9);
+    doc.text(lines.slice(0,2),x,yy+4);
    });
    yy+=r.h;
+   if(ri<rows.length-1){doc.setDrawColor(230,236,241);doc.line(M+3,yy-1,M+CW-3,yy-1);}
   });
   y+=totalH+4;
  }
-
- pageHeader();
+ header();
  sectionTitle('Identificação do serviço');
  const gap=3, w3=(CW-gap*2)/3;
- infoBox('Fazenda',b.fazenda,M,y,w3,18);
- infoBox('Data do serviço',dateBR(b.data),M+w3+gap,y,w3,18);
- infoBox('Veículo nº',b.veiculo,M+2*(w3+gap),y,w3,18);
- y+=21;
- infoBox('Máquina / marca / modelo',b.modelo,M,y,CW*.58,18);
- infoBox('Operador',b.operador,M+CW*.58+3,y,CW*.42-3,18);
- y+=21;
-
+ infoBox('Fazenda',b.fazenda,M,y,w3,19);
+ infoBox('Data do serviço',dateBR(b.data),M+w3+gap,y,w3,19);
+ infoBox('Veículo nº',b.veiculo,M+2*(w3+gap),y,w3,19);
+ y+=22;
+ infoBox('Máquina / marca / modelo',b.modelo,M,y,CW*.58,19);
+ infoBox('Operador',b.operador,M+CW*.58+3,y,CW*.42-3,19);
+ y+=23;
  sectionTitle('Serviços realizados');
  const services=b.services&&b.services.length?b.services:[{}];
- services.forEach(serviceCard);
-
- ensure(30);
+ services.forEach((service,i)=>serviceCard(service,i+1));
  sectionTitle('Abastecimento e observações');
- infoBox('Abastecimento',String(b.abastecimento||'0')+' litros',M,y,48,18);
+ infoBox('Abastecimento',safe(b.abastecimento==='0'?'0':b.abastecimento)+' litros',M,y,55,18);
  y+=22;
- const obs=String(b.obs||'Nenhuma observação informada.');
- const obsLines=doc.splitTextToSize(obs,CW-8);
- const obsH=Math.max(17,8+Math.min(obsLines.length,8)*4);
+ const obs=safe(b.obs==='—'?'Nenhuma observação informada.':b.obs);
+ const obsLines=doc.splitTextToSize(obs,CW-10);
+ const obsH=Math.max(19,10+Math.min(obsLines.length,9)*4);
  ensure(obsH+5);
- doc.setFillColor(250,251,252);doc.setDrawColor(...border);
+ doc.setFillColor(250,252,254);doc.setDrawColor(...border);
  doc.roundedRect(M,y,CW,obsH,2,2,'FD');
  doc.setTextColor(...ink);doc.setFont('helvetica','normal');doc.setFontSize(8.5);
- doc.text(obsLines.slice(0,8),M+4,y+6);
- y+=obsH+8;
-
- const pages=doc.getNumberOfPages();
- for(let i=1;i<=pages;i++){
-  doc.setPage(i);
-  doc.setDrawColor(...border);doc.line(M,284,W-M,284);
-  doc.setTextColor(...muted);doc.setFont('helvetica','normal');doc.setFontSize(7);
-  doc.text('Boletim Rural  •  '+String(b.operador||'Operador'),M,289);
-  doc.text('Página '+i+' de '+pages,W-M,289,{align:'right'});
- }
+ doc.text(obsLines.slice(0,9),M+5,y+7);
+ y+=obsH+6;
+ footer();
  return doc.output('blob');
 }
 function renderSaved(){let q=(val('search-saved')||'').toLowerCase(),a=records.filter(b=>[b.fazenda,b.modelo,b.operador,b.veiculo].join(' ').toLowerCase().includes(q));document.getElementById('saved-list').innerHTML=a.length?a.map(b=>`<tr><td>${esc(dateBR(b.data))}</td><td>${esc(b.fazenda)}</td><td>${esc(b.modelo||b.veiculo||'—')}</td><td>${esc(b.operador||'—')}</td><td>${(b.services||[]).length}</td><td><div class="actions"><button class="small soft" onclick="editRecord('${b.id}')">Editar</button><button class="small green" onclick="sendSaved('${b.id}')">WhatsApp</button><button class="small danger" onclick="deleteRecord('${b.id}')">Excluir</button></div></td></tr>`).join(''):'<tr><td colspan="6" class="empty">Nenhum boletim salvo.</td></tr>'}

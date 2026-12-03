@@ -2,254 +2,164 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>AML Apex Motorsport League | Regulamento Oficial</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17365d">
+<meta name="description" content="Boletim Rural para registro de serviços de máquinas e implementos.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Boletim Rural | Máquinas e Implementos</title>
 <style>
-
-:root{
---aml-green:#c8ff00;
---aml-dark:#0f1115;
---aml-card:#161a20;
---aml-border:#252b33;
---aml-text:#ffffff;
-}
-
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-font-family:'Segoe UI',sans-serif;
-}
-
-body{
-background:#0f1115;
-color:#fff;
-}
-
-header{
-background:#11151b;
-border-bottom:3px solid var(--aml-green);
-text-align:center;
-padding:50px 20px;
-}
-
-.logo{
-max-width:250px;
-margin-bottom:20px;
-}
-
-header h1{
-color:var(--aml-green);
-font-size:42px;
-margin-bottom:10px;
-}
-
-header p{
-color:#aaa;
-}
-
-.container{
-max-width:1200px;
-margin:auto;
-padding:40px 20px;
-}
-
-.article{
-background:#161a20;
-border:1px solid #252b33;
-border-radius:12px;
-padding:25px;
-margin-bottom:20px;
-}
-
-.article h2{
-color:#c8ff00;
-margin-bottom:15px;
-}
-
-.article p,
-.article li{
-line-height:1.8;
-}
-
-.article ul{
-margin-left:25px;
-}
-
-footer{
-text-align:center;
-padding:30px;
-border-top:1px solid #252b33;
-margin-top:40px;
-}
-
-footer span{
-color:#c8ff00;
-font-weight:bold;
-}
-
+:root{--navy:#12365a;--navy2:#0b2743;--blue:#1769aa;--blue2:#2585c7;--pale:#eaf3fb;--bg:#f3f6fa;--ink:#1c2c3b;--muted:#647589;--line:#dce5ee;--red:#b33b3b;--shadow:0 8px 24px rgba(15,45,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(115deg,var(--navy2),#174f7d 72%,#1c6597);color:#fff;padding:20px 22px;box-shadow:0 5px 18px #102b4630}
+.head{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:13px}.logo{height:48px;width:48px;border-radius:14px;background:linear-gradient(145deg,#2c8bc8,#15517e);display:grid;place-items:center;font-size:25px;box-shadow:inset 0 1px #ffffff55,0 5px 12px #061a2c55}.brand h1{font-size:20px;letter-spacing:.2px;margin:0;font-weight:800}.brand p{font-size:12px;color:#d1e2f0;margin:3px 0 0;letter-spacing:.3px}.head-status{font-size:11px;color:#e2edf6;border:1px solid #ffffff38;background:#ffffff12;padding:7px 11px;border-radius:30px;white-space:nowrap}
+main{max-width:1180px;margin:26px auto;padding:0 18px 44px}.tabs{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;padding:6px;background:#e7edf4;border:1px solid #dbe4ed;border-radius:13px;width:max-content;max-width:100%}.tab{border:0;border-radius:9px;padding:10px 15px;background:transparent;color:#496176;font-size:13px;font-weight:750;transition:.18s}.tab:hover{background:#fff;color:var(--navy)}.tab.active{background:#fff;color:var(--blue);box-shadow:0 2px 8px #183b5b18}
+.view{display:none}.view.active{display:block}.card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:21px;margin-bottom:17px;box-shadow:var(--shadow)}.card h2{font-size:16px;color:var(--navy);margin:0 0 16px;font-weight:800;letter-spacing:.1px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.field{display:flex;flex-direction:column;gap:6px}.span2{grid-column:span 2}.full{grid-column:1/-1}label{font-size:11px;font-weight:800;color:#52677b;letter-spacing:.45px;text-transform:uppercase}
+input,textarea,select{width:100%;border:1px solid #cbd7e2;border-radius:9px;padding:11px 12px;font:inherit;font-size:13px;color:var(--ink);background:#fff;min-width:0;transition:border .15s,box-shadow .15s}input::placeholder,textarea::placeholder{color:#9aa8b5}input:focus,textarea:focus,select:focus{outline:0;border-color:#4c9bd0;box-shadow:0 0 0 3px #dceefa}textarea{min-height:82px;resize:vertical}
+.service{border:1px solid #dce6ef;background:#f8fafc;border-radius:12px;padding:15px;margin-bottom:11px}.service-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:11px;font-weight:850;letter-spacing:.55px;color:#526b80}.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}button{cursor:pointer;font:inherit;font-size:13px;font-weight:750;border-radius:9px;padding:10px 14px;border:1px solid var(--line);background:#fff;color:var(--ink);transition:transform .15s,box-shadow .15s,background .15s}button:hover{transform:translateY(-1px);box-shadow:0 4px 10px #183b5b12}button:active{transform:translateY(0)}button.primary{background:var(--blue);border-color:var(--blue);color:#fff}button.primary:hover{background:#125b96}button.green{background:#176b9f;border-color:#176b9f;color:#fff}button.soft{background:#edf4fa;color:var(--navy);border-color:#dce8f2}button.danger{color:var(--red);background:#fff;border-color:#efd1d1}button.small{padding:7px 10px;font-size:11px}
+.hint{font-size:12px;color:var(--muted);margin:10px 0 0}.notice{background:#edf6fd;border:1px solid #d2e7f7;color:#285777;border-radius:11px;padding:13px 16px;font-size:13px;margin-bottom:17px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px}.toolbar input{flex:1;min-width:190px}.tablewrap{overflow-x:auto;border:1px solid #e4ebf1;border-radius:10px}table{width:100%;border-collapse:collapse;min-width:650px}th{text-align:left;background:#f2f6fa;color:#52677b;font-size:10px;text-transform:uppercase;letter-spacing:.55px;padding:12px 10px}td{padding:12px 10px;border-bottom:1px solid #edf1f4;font-size:12px}tr:last-child td{border-bottom:0}tbody tr:hover{background:#f9fbfd}.empty{text-align:center;color:var(--muted);padding:27px}.actions{display:flex;gap:6px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,15px);background:#123d5e;color:#fff;padding:12px 17px;border-radius:10px;opacity:0;transition:.2s;z-index:10;pointer-events:none;max-width:90%;text-align:center;box-shadow:0 8px 24px #102b4640}.toast.show{opacity:1;transform:translate(-50%,0)}.modalbg{position:fixed;inset:0;background:#0b2035a8;display:none;align-items:center;justify-content:center;padding:15px;z-index:9;backdrop-filter:blur(3px)}.modalbg.show{display:flex}.modal{background:white;border:1px solid #e3ebf2;border-radius:16px;padding:22px;width:min(500px,100%);box-shadow:0 20px 60px #071a2b55}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modalhead h2{font-size:17px;margin:0;color:var(--navy)}footer{text-align:center;color:var(--muted);font-size:11px;padding:0 12px 24px}
+@media(max-width:760px){main{padding:0 12px 32px;margin:18px auto}.grid,.service-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:span 2}.card{padding:16px}.head{align-items:flex-start}.tabs{width:100%}.tab{flex:1;padding:10px 9px}}
+@media(max-width:480px){.grid,.service-grid{grid-template-columns:1fr}.span2,.full{grid-column:span 1}.btns button{flex:1}.brand h1{font-size:17px}.head-status{display:none}.card{border-radius:12px;padding:14px}}
+@media print{header,.tabs,.btns,.actions,.no-print,footer{display:none!important}body{background:#fff}main{margin:0;padding:0}.view{display:none!important}#view-form{display:block!important}.card{box-shadow:none;break-inside:avoid;padding:9px;margin-bottom:8px}.service{padding:8px}input,textarea,select{border:0;padding:3px;font-size:10px}@page{size:A4 landscape;margin:10mm}}
 </style>
 </head>
-
 <body>
+<header><div class="head">
+ <div class="brand"><div class="logo">🚜</div><div><h1>Boletim Rural</h1><p>Serviços de máquinas e implementos</p></div></div>
+ <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end"><button id="install-app" class="soft" style="display:none;background:#fff;color:#12365a;border-color:#ffffff88">⬇ Instalar aplicativo</button><div class="head-status">● Gestão de operações agrícolas</div></div>
+</div></header>
+<main>
+ <div id="install-help" class="notice" style="display:none">Para instalar no Android: abra este endereço no Chrome e toque em <b>Instalar aplicativo</b>. Se o botão não aparecer, use o menu ⋮ do Chrome e escolha <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</div>
+ <div class="tabs no-print">
+  <button class="tab active" data-view="form">＋ Novo boletim</button>
+  <button class="tab" data-view="saved">▤ Boletins salvos</button>
+  <button class="tab" data-view="machines">🚜 Cadastro de maquinários</button>
+  <button class="tab" data-view="team">👥 Equipe</button>
+ </div>
 
-<header>
+ <section class="view active" id="view-form">
+  <div class="notice">Preencha o boletim, toque em <b>Salvar no aparelho</b> e depois em <b>Enviar para WhatsApp</b>. O envio abre o WhatsApp com o texto pronto para você escolher o contato.</div>
+  <form id="boletim-form" onsubmit="event.preventDefault();saveBoletim()">
+   <input type="hidden" id="record-id">
+   <div class="card"><h2>Identificação</h2><div class="grid">
+    <div class="field span2"><label>Fazenda *</label><input id="fazenda" required placeholder="Nome da fazenda"></div>
+    <div class="field"><label>Data *</label><input id="data" type="date" required></div>
+    <div class="field"><label>Veículo nº</label><input id="veiculo" placeholder="Número"></div>
+    <div class="field span2"><label>Máquina / Marca / Modelo</label><input id="modelo" list="maquinas-lista" placeholder="Selecione ou digite a máquina"><datalist id="maquinas-lista"></datalist></div>
+    <div class="field"><label>Operador</label><input id="operador" list="operadores-lista" placeholder="Nome do operador"><datalist id="operadores-lista"></datalist></div>
+   </div></div>
+   <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:13px"><h2 style="margin:0">Serviços realizados</h2><button class="soft small no-print" type="button" onclick="addService()">＋ Adicionar serviço</button></div>
+    <div id="services"></div>
+    <p class="hint">Quando o trabalho for pulverização em bordaduras, escreva BORDADURA em “Tipo de trabalho”.</p>
+   </div>
+   <div class="card"><h2>Abastecimento e observações</h2><div class="grid">
+    <div class="field"><label>Abastecimento — quantidade de litros</label><input id="abastecimento" type="number" min="0" step=".01" placeholder="Litros"></div>
+    <div class="field span2"><label>Observações</label><textarea id="obs" placeholder="Observações gerais do serviço..."></textarea></div>
+   </div></div>
+   <div class="btns no-print">
+    <button class="primary" type="submit">💾 Salvar no aparelho</button>
+    <button class="green" type="button" onclick="saveAndSend()">📄 Salvar e compartilhar PDF</button>
+    <button class="soft" type="button" onclick="printCurrent()">Imprimir / PDF</button>
+    <button type="button" onclick="newForm()">Limpar formulário</button>
+   </div>
+  </form>
+ </section>
 
-<img src="https://i.imgur.com/tcdrVJ1.png" class="logo">
+ <section class="view" id="view-saved">
+  <div class="card"><h2>Boletins salvos neste aparelho</h2>
+   <div class="toolbar"><input id="search-saved" placeholder="Buscar por fazenda, máquina ou operador..." oninput="renderSaved()"></div>
+   <div class="tablewrap"><table><thead><tr><th>Data</th><th>Fazenda</th><th>Máquina</th><th>Operador</th><th>Serviços</th><th>Ações</th></tr></thead><tbody id="saved-list"></tbody></table></div>
+   <p class="hint">Os boletins ficam armazenados no navegador deste aparelho. Para enviar um registro antigo, use o botão WhatsApp na linha correspondente.</p>
+  </div>
+ </section>
 
-<h1>REGULAMENTO DESPORTIVO OFICIAL</h1>
+ <section class="view" id="view-machines">
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px"><div><h2 style="margin:0 0 4px">Cadastro de maquinários</h2><div class="hint" style="margin:0">Cadastre máquinas e implementos para selecionar no boletim.</div></div><button class="primary" onclick="openMachine()">＋ Cadastrar</button></div>
+   <div class="toolbar"><input id="search-machine" placeholder="Buscar maquinário..." oninput="renderMachines()"></div>
+   <div class="tablewrap"><table><thead><tr><th>Número</th><th>Máquina / Implemento</th><th>Marca / Modelo</th><th>Ações</th></tr></thead><tbody id="machine-list"></tbody></table></div>
+  </div>
+ </section>
 
-<p>AML Apex Motorsport League • Temporada 2025/2026</p>
-
-</header>
-
-<div class="container">
-
-<div class="article">
-<h2>Artigo 1 — Objetivo</h2>
-<p>
-Promover competições de automobilismo virtual de forma justa,
-organizada, competitiva e profissional.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 2 — Discord Oficial</h2>
-<p>
-Todos os pilotos deverão permanecer no Discord oficial da AML
-durante as etapas.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 3 — Taxa de Inscrição</h2>
-<p>
-A AML poderá cobrar taxa de inscrição de acordo com a categoria,
-campeonato ou evento especial.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 4 — Eventos de Resistência</h2>
-<ul>
-<li>Dia 1: Treino Oficial e Classificação</li>
-<li>Dia 2: Corrida Oficial</li>
-</ul>
-</div>
-
-<div class="article">
-<h2>Artigo 5 — Clima Real</h2>
-<p>
-As etapas utilizarão, sempre que possível, condições climáticas
-baseadas na previsão real da localidade do circuito.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 6 — Conduta dos Pilotos</h2>
-<ul>
-<li>Respeitar adversários</li>
-<li>Respeitar a Administração</li>
-<li>Respeitar a AML TV</li>
-<li>Respeitar a Direção de Prova</li>
-<li>Manter espírito esportivo</li>
-</ul>
-</div>
-
-<div class="article">
-<h2>Artigo 7 — Ultrapassagens</h2>
-<p>
-Toda ultrapassagem deverá ocorrer de forma segura e respeitando os limites da pista.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 8 — Limites de Pista</h2>
-<p>
-Ganhos recorrentes de vantagem através de cortes de pista poderão resultar em penalizações.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 9 — Penalidades</h2>
-<ul>
-<li>Advertência</li>
-<li>Acréscimo de Tempo</li>
-<li>Perda de Posições</li>
-<li>Desclassificação</li>
-<li>Suspensão</li>
-</ul>
-</div>
-
-<div class="article">
-<h2>Artigo 10 — Sistema Disciplinar</h2>
-<p>
-A AML poderá utilizar sistema de pontos disciplinares para monitorar condutas reincidentes.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 11 — Ausências</h2>
-<p>
-O piloto deverá informar ausências previamente sempre que possível.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 12 — Check-in Obrigatório</h2>
-<p>
-A organização poderá exigir confirmação de presença antes das etapas.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 13 — AML TV</h2>
-<p>
-Ao participar dos eventos oficiais da AML, o piloto autoriza a utilização de sua imagem virtual para transmissões e divulgação.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 14 — Protestos</h2>
-<p>
-Os protestos deverão ser enviados em até 24 horas após o término da corrida e acompanhados de evidências.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 15 — Administração</h2>
-<p>
-A Administração AML e a Direção de Prova possuem autoridade para aplicar este regulamento.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 16 — Casos Omissos</h2>
-<p>
-Situações não previstas neste regulamento serão analisadas pela Administração AML.
-</p>
-</div>
-
-<div class="article">
-<h2>Artigo 17 — Aceitação do Regulamento</h2>
-<p>
-Ao realizar sua inscrição, o participante declara ter lido e aceitado integralmente este regulamento.
-</p>
-</div>
-
-</div>
-
-<footer>
-
-🏁 <span>COMPETE • EVOLVE • WIN</span>
-
-<br><br>
-
-AML Apex Motorsport League © 2025
-
-</footer>
-
-</body>
-</html>
+ <section class="view" id="view-team">
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px"><div><h2 style="margin:0 0 4px">Equipe</h2><div class="hint" style="margin:0">Cadastre as pessoas que preenchem ou acompanham os boletins neste aparelho.</div></div><button class="primary" onclick="openTeam()">＋ Adicionar pessoa</button></div>
+   <div class="notice">Esta versão mantém a lista da equipe neste navegador. Para cada funcionário acessar de aparelhos diferentes com login próprio e sincronização, será necessário ativar o banco de dados online.</div>
+   <div class="tablewrap"><table><thead><tr><th>Nome</th><th>Função</th><th>Contato</th><th>Ações</th></tr></thead><tbody id="team-list"></tbody></table></div>
+  </div>
+ </section>
+</main>
+<footer>Boletim Rural · Gestão de operações agrícolas.</footer>
+<div class="toast" id="toast"></div>
+<div class="modalbg" id="machine-modal"><div class="modal">
+ <div class="modalhead"><h2 id="machine-title">Cadastrar maquinário</h2><button class="small" onclick="closeMachine()">✕</button></div>
+ <form id="machine-form" onsubmit="saveMachine(event)">
+  <input type="hidden" id="machine-id">
+  <div class="field" style="margin-bottom:12px"><label>Número / identificação</label><input id="machine-number" placeholder="Ex.: 01"></div>
+  <div class="field" style="margin-bottom:12px"><label>Nome da máquina / implemento *</label><input id="machine-name" required placeholder="Ex.: Trator, Pulverizador"></div>
+  <div class="field"><label>Marca / Modelo</label><input id="machine-model" placeholder="Marca e modelo"></div>
+  <div class="btns"><button class="primary" type="submit">Salvar cadastro</button><button type="button" onclick="closeMachine()">Cancelar</button></div>
+ </form>
+</div></div>
+<div class="modalbg" id="team-modal"><div class="modal">
+ <div class="modalhead"><h2 id="team-title">Adicionar pessoa à equipe</h2><button class="small" onclick="closeTeam()">✕</button></div>
+ <form id="team-form" onsubmit="saveTeam(event)">
+  <input type="hidden" id="team-id">
+  <div class="field" style="margin-bottom:12px"><label>Nome *</label><input id="team-name" required placeholder="Nome completo"></div>
+  <div class="field" style="margin-bottom:12px"><label>Função</label><select id="team-role"><option>Operador</option><option>Encarregado</option><option>Supervisor</option><option>Administrador</option></select></div>
+  <div class="field"><label>Telefone / contato</label><input id="team-contact" placeholder="Telefone"></div>
+  <div class="btns"><button class="primary" type="submit">Salvar pessoa</button><button type="button" onclick="closeTeam()">Cancelar</button></div>
+ </form>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const DBKEY='boletim_rural_v2',MKEY='boletim_rural_maquinas_v2';
+let records=read(DBKEY,[]),machines=read(MKEY,[]);
+function read(k,f){try{return JSON.parse(localStorage.getItem(k))||f}catch(e){return f}}
+function persist(){localStorage.setItem(DBKEY,JSON.stringify(records))}
+function persistMachines(){localStorage.setItem(MKEY,JSON.stringify(machines))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+function val(id){return document.getElementById(id).value}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function notify(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2600)}
+function show(view){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById('view-'+view).classList.add('active');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===view));if(view==='saved')renderSaved();if(view==='machines')renderMachines();if(view==='form')refreshMachineOptions()}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>show(b.dataset.view));
+function addService(s={}){let d=document.createElement('div');d.className='service';d.innerHTML=`<div class="service-top"><span>ATIVIDADE / SERVIÇO</span><button type="button" class="danger small no-print" onclick="this.closest('.service').remove()">Remover</button></div><div class="service-grid">
+<div class="field"><label>Nº e nome do implemento</label><input data-k="implemento" value="${esc(s.implemento)}" placeholder="Implemento"></div>
+<div class="field"><label>Tipo de trabalho</label><input data-k="trabalho" value="${esc(s.trabalho)}" placeholder="Ex.: Gradagem"></div>
+<div class="field"><label>Gleba / Local</label><input data-k="gleba" value="${esc(s.gleba)}" placeholder="Talhão / local"></div>
+<div class="field"><label>Hora inicial</label><input data-k="hi" type="time" value="${esc(s.hi)}"></div>
+<div class="field"><label>Hora final</label><input data-k="hf" type="time" value="${esc(s.hf)}"></div>
+<div class="field"><label>Km inicial</label><input data-k="ki" type="number" min="0" step="any" value="${esc(s.ki)}"></div>
+<div class="field"><label>Km final</label><input data-k="kf" type="number" min="0" step="any" value="${esc(s.kf)}"></div>
+<div class="field"><label>Tipo de insumo</label><input data-k="insumo" value="${esc(s.insumo)}" placeholder="Produto / insumo"></div>
+<div class="field"><label>Kg ou litros de insumo</label><input data-k="qtd" type="number" min="0" step="any" value="${esc(s.qtd)}"></div>
+</div>`;document.getElementById('services').appendChild(d)}
+function newForm(){document.getElementById('boletim-form').reset();document.getElementById('record-id').value='';document.getElementById('data').value=new Date().toISOString().slice(0,10);document.getElementById('services').innerHTML='';addService();refreshMachineOptions();show('form')}
+function collect(){return{id:val('record-id')||uid(),fazenda:val('fazenda'),data:val('data'),veiculo:val('veiculo'),modelo:val('modelo'),operador:val('operador'),abastecimento:val('abastecimento'),obs:val('obs'),services:[...document.querySelectorAll('.service')].map(d=>{let o={};d.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.value);return o})}}
+function saveBoletim(){let b=collect();let i=records.findIndex(x=>x.id===b.id);if(i<0)records.unshift(b);else records[i]=b;persist();document.getElementById('record-id').value=b.id;notify('Boletim salvo neste aparelho!');renderSaved()}
+function saveAndSend(){let b=collect();if(!b.fazenda||!b.data){document.getElementById('boletim-form').reportValidity();return}saveBoletim();sendWhatsApp(b)}
+function dateBR(d){if(!d)return '—';let [y,m,day]=d.split('-');return `${day}/${m}/${y}`}
+function messageFor(b){let lines=['*BOLETIM DE SERVIÇO DE MÁQUINAS E IMPLEMENTOS*','',`*Fazenda:* ${b.fazenda||'-'}`,`*Data:* ${dateBR(b.data)}`,`*Veículo nº:* ${b.veiculo||'-'}`,`*Marca/Modelo:* ${b.modelo||'-'}`,`*Operador:* ${b.operador||'-'}`,'','*SERVIÇOS REALIZADOS*'];(b.services||[]).forEach((s,i)=>{lines.push('',`*Serviço ${i+1}*`,`Implemento: ${s.implemento||'-'}`,`Tipo de trabalho: ${s.trabalho||'-'}`,`Gleba/Local: ${s.gleba||'-'}`,`Hora inicial: ${s.hi||'-'} | Hora final: ${s.hf||'-'}`,`Km inicial: ${s.ki||'-'} | Km final: ${s.kf||'-'}`,`Tipo de insumo: ${s.insumo||'-'}`,`Quantidade: ${s.qtd||'-'}`)});lines.push('',`*Abastecimento:* ${b.abastecimento||'0'} litros`,`*Observações:* ${b.obs||'-'}`,'','Enviado pelo Boletim Rural.');return lines.join('\n')}
+async function sendWhatsApp(b){
+ try{
+  if(!window.jspdf || !window.jspdf.jsPDF){
+   notify('Não foi possível carregar o gerador de PDF. Verifique a conexão e tente novamente.');
+   return;
+  }
+  const blob=makeBoletimPDF(b);
+  const filename='Boletim_'+(b.data||'servico')+'_'+(b.fazenda||'fazenda').replace(/[^a-z0-9]/gi,'_')+'.pdf';
+  const file=new File([blob],filename,{type:'application/pdf'});
+  const caption='Segue o boletim de serviço de máquinas e implementos.';
+  if(navigator.canShare && navigator.canShare({files:[file]}) && navigator.share){
+   await navigator.share({files:[file],title:'Boletim de Serviço',text:caption});
+   notify('Selecione o WhatsApp para compartilhar o PDF.');
+  }else{
+   const a=document.createElement('a'),url=URL.createObjectURL(blob);
+   a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),15000);
+   window
